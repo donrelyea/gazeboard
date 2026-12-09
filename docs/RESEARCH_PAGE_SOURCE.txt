@@ -1,0 +1,353 @@
+<cursor_untrusted_data_1337 source="ReadCanvas">
+
+Canvas "Shoegaze guitar pedals and chains: research report" (https://cursor.com/canvas/store-daf5e73f-b18f-463a-b410-9853cdf55aa6/9af95c7c-0a3d-4d37-a9d5-914db2af3bcd):
+
+import { Page, Section, Text, Callout, Table, BulletList, NumberedList, Quote, LinkCards, TableOfContents, Diagram, Properties } from "grok/canvas";
+
+// Citation numbers [n] in the text match the numbered cards in the Sources section.
+const SOURCES = [
+  { title: "Classic Tracks: My Bloody Valentine ‘Only Shallow’ (Kevin Shields interview)", site: "Sound On Sound", date: "May 2018", href: "https://www.soundonsound.com/techniques/classic-tracks-my-bloody-valentine-only-shallow" },
+  { title: "Alan Moulder: Recording My Bloody Valentine’s Loveless", site: "The Polymath Perspective", href: "https://polymathperspective.com/?p=3305" },
+  { title: "My Bloody Valentine, Kevin Shields and me: recording guitar with a shoegaze icon (Huw Price)", site: "Guitar.com", date: "Apr 2021", href: "https://guitar.com/features/opinion-analysis/my-bloody-valentine-kevin-shields-and-me-recording-guitar-with-a-shoegaze-icon/" },
+  { title: "Rig Diagram: Kevin Shields, My Bloody Valentine (1991)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-kevin-shields-my-bloody-valentine-1991/" },
+  { title: "Rig Diagram: Neil Halstead, Slowdive (1993)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-neil-halstead-slowdive-1993/" },
+  { title: "Rig Diagram: Christian Savill, Slowdive (1993)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-christian-savill-slowdive-1993/" },
+  { title: "Rig Diagram: Miki Berenyi, Lush (1994)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-miki-berenyi-lush-1994/" },
+  { title: "Rig Diagram: Emma Anderson, Lush (1994)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-emma-anderson-lush-1994/" },
+  { title: "Rig Diagram: Andrew Sherriff, Chapterhouse (1992)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-andrew-sherriff-chapterhouse-1992/" },
+  { title: "Rig Diagram: Catherine Wheel, Brian Futter (1995)", site: "Guitar.com (Guitar Geek archive)", href: "https://guitar.com/rig-diagrams/rig-diagram-catherine-wheel-brian-futter-1995/" },
+  { title: "In (Soft) Focus: The Pedalboards of Slowdive", site: "Space Echo", date: "Oct 2023", href: "https://spaceecho.chromewaves.net/2023/10/03/in-soft-focus-the-pedalboards-of-slowdive/" },
+  { title: "Slowdive: “A Great Thing About This Reunion Was That It Was an Excuse to Go Buy a Load of Pedals”", site: "Reverb News", date: "Jun 2017", href: "https://reverb.com/news/slowdive-interview" },
+  { title: "Gear Talks: an interview with Slowdive (Nick Chaplin)", site: "Mixdown", date: "Apr 2023", href: "https://mixdownmag.com.au/features/gear-talks-slowdive/" },
+  { title: "Ride’s Andy Bell: Addicted to Noise", site: "Premier Guitar", date: "Feb 2016", href: "https://www.premierguitar.com/artists/guitarists/rides-andy-bell-addicted-to-noise" },
+  { title: "Ride’s Andy Bell & Mark Gardener Interview: Reverb Soundcheck (video, auto-transcript)", site: "YouTube / Reverb", href: "https://www.youtube.com/watch?v=ZUDMsKH8H50" },
+  { title: "Pedalboards of Mark Gardener and Andy Bell of Ride", site: "EffectsBay", date: "May 2015", href: "https://www.effectsbay.com/2015/05/pedalboards-of-mark-gardener-and-andy-bell-of-ride/" },
+  { title: "Lush Life: Guitar World and KEXP talk gear with Miki Berenyi (quotes both interviews)", site: "Space Echo", date: "Dec 2022", href: "https://spaceecho.chromewaves.net/2022/12/19/lush-life-guitar-world-and-kexp-talk-gear-with-miki-berenyi/" },
+  { title: "Miki Berenyi (community gear list, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/miki-berenyi" },
+  { title: "Emma Anderson (community gear list, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/emma-anderson" },
+  { title: "Chapterhouse interview (Japanese; gear answers translated by me)", site: "Rolling Stone Japan via Yahoo Japan", date: "Dec 2026", href: "https://news.yahoo.co.jp/articles/2bde7c90f590a22c102d02a0a35c698e21755599?page=4" },
+  { title: "Equipment and Sounds (Robin Guthrie’s own forum answers)", site: "cocteautwins.com", href: "https://cocteautwins.com/cocteau-twins-equipment-and-sounds.html" },
+  { title: "Robin Guthrie on conjuring the Cocteau Twins’ haunting tones", site: "Guitar World", date: "Oct 2024", href: "https://www.guitarworld.com/features/robin-guthrie-cocteau-twins" },
+  { title: "Robin Guthrie (Cocteau Twins) sounds (forum thread, low confidence)", site: "OffsetGuitars forum", date: "2008", href: "https://www.offsetguitars.com/forums/index.php?threads/robin-guthrie-cocteau-twins-sounds.15635/" },
+  { title: "How a cheap fuzz pedal defined the sound of The Jesus and Mary Chain", site: "Far Out", date: "Mar 2026", href: "https://faroutmagazine.co.uk/fuzz-pedal-defined-the-jesus-and-mary-chain/" },
+  { title: "Jesus & Mary Chain: Psychocandy Production Notes", site: "Hi-Fi News", href: "https://www.hifinews.com/content/jesus-mary-chain-psychocandy-production-notes" },
+  { title: "Swervedriver: Shoegazers Ride Again", site: "Premier Guitar", date: "Apr 2015", href: "https://www.premierguitar.com/artists/swervedriver-shoegazers-ride-again" },
+  { title: "DIIV are reimagining shoegaze with loud amps & cheap pedals", site: "Guitar World", href: "https://www.guitarworld.com/features/diiv-zachary-cole-smith-andrew-bailey-frog-in-boiling-water" },
+  { title: "Gear Talk: Nick & Brandon (Nothing) (jokey video, auto-transcript, low confidence)", site: "YouTube / Run For Cover", date: "2014", href: "https://www.youtube.com/watch?v=Dc3dHJ98wc0" },
+  { title: "Gear Talk: Nick + Joey (Whirr) (jokey video, auto-transcript, low confidence)", site: "YouTube", date: "2019", href: "https://youtu.be/8lmiG2672yI" },
+  { title: "Hum Guitar Sounds? (producer Keith Cleversley)", site: "Playground Studio", date: "Dec 2013", href: "https://playgroundstudio.com/studio-secrets/hum-guitar-sounds/" },
+  { title: "Effects for the band HUM (forum thread, low confidence)", site: "OffsetGuitars forum", date: "2010", href: "https://www.offsetguitars.com/forums/index.php?threads/effects-for-the-band-hum.36802/" },
+  { title: "My pedalboard: Neige of Alcest", site: "MusicRadar", date: "Sep 2022", href: "https://www.musicradar.com/news/pedalboard-neige-alcest-guitar-effects-interview" },
+  { title: "Deftones’ Stephen Carpenter Rig Rundown", site: "Premier Guitar", date: "Sep 2025", href: "https://www.premierguitar.com/videos/rig-rundown/deftones" },
+  { title: "Kevin Shields and My Bloody Valentine (fan blog, photo-based)", site: "everyday guitar gear", date: "2012", href: "https://everydayguitargear.wordpress.com/2012/03/25/kevin-shields/" },
+  { title: "The brutal beauty of Kevin Shields’ pedalboard (quotes the rig builder)", site: "Space Echo", date: "Mar 2021", href: "https://spaceecho.chromewaves.net/2021/03/31/the-brutal-beauty-of-kevin-shields-pedalboard/" },
+  { title: "Kevin Shields (community gear list, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/kevin-shields?load_section=items" },
+  { title: "How My Bloody Valentine’s Loveless Was Actually Recorded (secondary, cites SOS and Magnet)", site: "Tapetown Studio", href: "https://www.tapetownstudio.com/post/how-my-bloody-valentine-s-loveless-was-actually-recorded" },
+  { title: "Yamaha SPX90: The Secret To An ‘MBV’ Shoegaze Reverb Sound (hobbyist video, low confidence)", site: "YouTube", date: "2023", href: "https://www.youtube.com/watch?v=9WkOBREQ9cQ" },
+  { title: "Midiverb II + SPX90 Are The Perfect Combo for Shoegaze Reverb (hobbyist video, low confidence)", site: "YouTube", href: "https://www.youtube.com/watch?v=sX5sAWmiOJs" },
+  { title: "Engineering The Sound: My Bloody Valentine’s ‘Loveless’ (secondary)", site: "Happy Mag", href: "https://happymag.tv/engineering-the-sound-my-bloody-valentines-loveless/" },
+  { title: "Matt Talbott (community gear list, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/matt-talbott" },
+  { title: "Mark Gardener (community gear list, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/mark-gardener" },
+  { title: "Andy Bell (community gear list quoting his old blog, low confidence)", site: "Equipboard", href: "https://equipboard.com/pros/andy-bell" },
+  { title: "Kevin Shields Guitars & Gear (blog, low confidence)", site: "GuitarGangsters", href: "https://guitargangsters.net/kevin-shields-guitars-gear/" },
+];
+
+const CHAINS: string[][] = [
+  ["Robin Guthrie, Garlands (1982)", "Kawai guitar → Electro-Harmonix Big Muff Pi → Watkins Copicat (3-button) → EHX Clone Theory → Watkins Copicat (4-button) → Maine 2x10 combo", "In his own words [21]", "High"],
+  ["Kevin Shields, Loveless studio method", "Guitar → amp (fairly clean, miked) → SPX90 reverse reverb, effect on full → into a Marshall amp, which supplies the distortion", "Shields [1]", "High"],
+  ["Kevin Shields, live 1991", "Jaguar or Jazzmaster → Marshall Shredmaster → 2x Boss GE-7 → 2x Boss PN-2 → DigiTech Whammy → DigiTech 8-Second Sampler → Dunlop Rotovibe → ADA MP-1 preamp and Yamaha ‘SPX-900’ (labelled as the reverse reverb, MIDI foot controller) → two JCM800 heads with 4x12s", "Guitar Geek diagram [4]. The split between preamp and reverb unit is not legible; the diagram says SPX-900, not SPX90", "Medium"],
+  ["Chapterhouse (Andy Sherriff), 1992", "Jaguar or Rickenbacker 330/12 → ProCo RAT → Boss SD-1 → Alesis Midiverb III → Gallien-Krueger head → 2x12 cab", "Guitar Geek diagram [9] (my reading of the cabling)", "Medium"],
+  ["Neil Halstead, Slowdive 1993", "Boss PN-2 tremolo/pan → Boss OD-2 → ProCo RAT → TC XII phaser → Boss PS-2 pitch shifter → Boss DD-3 → Boss DD-3 → DigiTech PDS8000 Echo Plus → Korg A3 processor → 2x Roland JC-120 (stereo)", "Guitar Geek diagram [5]", "Medium"],
+  ["Christian Savill, Slowdive 1993", "Volume pedal → ProCo RAT → Boss OD-2 → Yamaha CH-10MII chorus → Yamaha PH-10MII phaser → Boss DD-3 → Yamaha FX500 → 2x Fender Twin Reverb (stereo)", "Guitar Geek diagram [6]", "Medium"],
+  ["Miki Berenyi, Lush 1994", "Boss DS-1 → SD-1 → CH-1 Super Chorus → GE-7 EQ → DD-3 → Marshall amp (channel switcher)", "Guitar Geek diagram [7]; she says her five Boss pedals are unchanged since 1990 [17]", "Medium"],
+  ["Emma Anderson, Lush 1994", "DigiTech Whammy → Marshall JMP-1 preamp → Roland GP-16 (MIDI) → Alesis Quadraverb → Marshall 9200 power amp → 2x 4x12", "Guitar Geek diagram [8] (numbered 1 to 4 in the rack)", "Medium"],
+  ["Brian Futter, Catherine Wheel 1995", "Boss TU-2 → DD-3 → DS-2 → Boss tremolo → Boss vibrato → Dunlop Uni-Vibe → Boss auto-wah → Boss Super Phaser → MXR Dyna Comp → Cry Baby → Boss line selector → two amp stacks", "Guitar Geek diagram [10]. Delay sits before the distortion here", "Medium"],
+  ["Neil Halstead, Slowdive 2023", "Boss TU-2 → Greer Sure Shot boost → Boss OD-3 → Mr Black Gilamondo phaser → Slowdriver → T-Rex Tapster tremolo → Boss RE-20 → EHX String9 → Boss DD-7 → 2x Eventide TimeFactor → Neunaber Wet Stereo reverb", "Space Echo, from a photo. The author says this is the presumed path and the real routing is unknown [11]", "Low to medium"],
+  ["Matt Talbott, Hum", "Les Paul → Boss OD-1 → Danelectro Milkshake chorus → MXR Phase 90 → DigiTech PDS-1002 delay → Orange amps. A later poster in the thread says his distortion is a Boss DF-2 and his phaser a Phase 100", "Forum thread [31]", "Low"],
+  ["Neige, Alcest", "PolyTune, Bogner Ecstasy Red Mini distortion, TC Hall of Fame, MXR M300 reverb, Boss DD-3. This is the order the article lists them in, not a confirmed signal path", "MusicRadar [32]", "Low"],
+];
+
+const PEDALS: string[][] = [
+  ["Fuzz / distortion", "Shin-Ei 8Tr fuzz/wah", "Harsh, noisy, trebly fuzz that William Reid found for ten pounds and that defined Psychocandy", "William Reid [24][25]", "None documented; the pedal was hard to operate as intended [24]", "Medium"],
+  ["Fuzz / distortion", "Electro-Harmonix Big Muff Pi (and Little Big Muff)", "Thick, sustaining fuzz", "Guthrie on Garlands [21]; Stephen Patman’s 1970s Big Muff [20]; Shields’ Little Big Muff in a 2008 photo [36]", "No settings found", "High, Shields entry low"],
+  ["Fuzz / distortion", "Vox Tone Bender (and clones)", "Shields says a Tone Bender clone gave the bass a full, big fuzz because it rolled off everything above about 2 kHz", "Shields, bass on Only Shallow [1]; also on later boards [34]", "None documented", "High (bass), low (boards)"],
+  ["Fuzz / distortion", "Roger Mayer Octave Fuzz and Active Fuzz", "Used together; driving the octave fuzz made notes decay and shut off in a gating way Shields liked", "Shields on Loveless, per Moulder [2]", "Moulder only recalls the pairing, not knob positions", "Medium"],
+  ["Fuzz / distortion", "ProCo RAT", "All-purpose distortion", "Chapterhouse [9][20]; Slowdive 1993 and today [5][6][11]; Ride, “the Rat for more general distortion” [15]; DIIV [27]", "None documented", "High"],
+  ["Fuzz / distortion", "Boss DS-1, SD-1, OD-1, OD-2, OD-3", "Boosts and mid-gain dirt. A Slowdive tour manager: “sometimes the Boss stuff just does exactly what you want it to do” [12]", "Berenyi DS-1 and SD-1 [7]; Halstead OD-2 and OD-3 [5][11]; Savill OD-2 [6]; Sherriff SD-1 [9]; Patman OD-1 [20]; Bell DS-1 in the 1990s [14]; DIIV SD-1 [27]", "DIIV says their SD-1 works as a clean boost or a really dirty overdrive [27]", "High"],
+  ["Fuzz / distortion", "Ibanez TS9 Tube Screamer", "Mid-focused overdrive", "Bell [14]; Savill 2023 [11]", "None documented", "High"],
+  ["Fuzz / distortion", "Boss DF-2 Super Feedbacker & Distortion", "Sustained feedback and oscillating drones", "Franklin of Swervedriver (his unit oscillates because it is broken) [26]; Talbott of Hum [31][41]", "None documented", "High (Swervedriver), low (Hum)"],
+  ["Fuzz / distortion", "Fulltone Octafuzz and a Super Fuzz", "Octave-up fuzz", "Bell [14][15]", "None documented", "High"],
+  ["Reverb", "Yamaha SPX90 reverse reverb (also its random reverb program)", "A swell that builds into each note. Quiet when you play soft, loud when you play hard, because the effect is many little delays that get louder", "Shields [1]; Price [3]", "Program: reverse, mix at full (100% wet) [1]. A forum-origin recipe of room size 20, liveness 6 to 7, delay 75 ms is repeated by a hobbyist video; unverified [38]", "High (program), low (numbers)"],
+  ["Reverb", "Alesis Midiverb II / III and Quadraverb", "Lo-fi, lush digital reverse and bloom programs", "Shields, Midiverb II reverse on acoustic guitar [36]; Quadraverb as an alternative to the SPX90 [3]; Chapterhouse Midiverb III [9][20]; Anderson Quadraverb [8]", "A hobbyist says programs 34, 45 and 49 are the shoegaze ones, needs 100% wet and has no pre-delay [39]. A blog says patch 43 [44]. The two disagree", "Low"],
+  ["Reverb", "Yamaha FX500 multi-effects", "The early Slowdive and Chapterhouse ‘soft focus’ wash; presets sat on top of the amp, later racked", "Slowdive [11][12][13]; Patman and Simon Rowe of Chapterhouse [20]", "Slowdive had its sounds pre-programmed [13]. Savill says the ‘Lush Strings’ patch may have been used as much as ‘Soft Focus’ [11]. Patch contents not documented", "High"],
+  ["Reverb", "Eventide Space, ‘Black Hole’ setting", "Huge, dark, oceanic reverb", "Bell: “the go-to for those shoegaze sounds” [15]", "Black Hole preset [15]; Bell’s own blog says a slightly modified one [43]", "High"],
+  ["Reverb", "Strymon BigSky", "Lush modern multi-reverb", "Bell and Gardener [15][42]; Savill [11]; DIIV [27]; Carpenter [33]", "None documented", "High"],
+  ["Reverb", "Neunaber Wet (mono and stereo)", "Slowdive’s current reverb", "Halstead, Savill, Goswell [11][12]", "None documented", "High"],
+  ["Reverb", "EHX Holy Grail Nano; TC Electronic Hall of Fame", "Hall-type reverbs on a pedalboard", "Bell, Holy Grail [14]; Neige, Hall of Fame [32]", "Bell: Hall setting [14]. Neige: always the MOD preset, which adds a detune-chorus type sound; and two reverbs at once for a ‘Slowdive type of sound’ [32]", "High"],
+  ["Delay", "Boss DD-3 (also DD-6, DD-7)", "Clean digital repeats; the most cited delay in the sources", "Halstead 1993 (two units) [5]; Savill [6]; Berenyi [7]; Futter [10]; Bell [14]; Neige [32]; Halstead DD-7 [11]", "Neige: repeats are clear and the pedal does not colour the sound [32]", "High"],
+  ["Delay", "Boss RE-20 / Roland Space Echo", "Tape-style echo; Franklin uses one particular setting for swells at the end of songs", "Halstead and Savill [11]; Franklin [26]", "None documented", "High"],
+  ["Delay", "DigiTech PDS8000 Echo Plus and 8-Second Sampler", "Long delay and looper/sampler", "Halstead 1993 [5]; Shields 1991 [4]", "None documented", "Medium"],
+  ["Delay", "Watkins Copicat tape echo", "Early Cocteau Twins echo, two units in one chain", "Guthrie on Garlands [21]", "None documented", "High"],
+  ["Delay", "Eventide TimeFactor; Line 6 Echo Park", "Reverse delay (backwards guitar) and general delays", "Bell, backwards guitar [14]; Halstead and Savill [11]; Swervedriver, Echo Park [26]", "None documented", "High"],
+  ["Delay", "EHX Memory Boy (no Memory Man found)", "Analog delay with chorus", "Gardener, from a fan photo [42]", "I found no documented shoegaze use of a Memory Man", "Low"],
+  ["Modulation", "Chorus: Boss CE-2 and CH-1, EHX Clone Theory, Roland Dimension D, Yamaha CH-10MII", "Berenyi and Anderson use CH-1; Guthrie used Clone Theory and Dimension D", "Berenyi [7]; Anderson [19]; Guthrie [21]; Savill [6]", "Berenyi: delay and chorus for ambience [17]. Shields said to avoid chorus and flanger [37][40]", "High (Guthrie, Berenyi)"],
+  ["Modulation", "Flanger: Boss BF-2", "Sweeps; Guthrie’s unit oscillates destructively with feedback up", "Guthrie [21]", "Feedback at the top oscillates [21]", "High"],
+  ["Modulation", "Phaser: TC XII, Yamaha PH-10MII, Mr Black Gilamondo, MXR Phase 90 and 100", "Spacey slow sweeps", "Halstead [5][11]; Savill [6]; Talbott [31][41]; Nothing [28]", "None documented", "Medium"],
+  ["Modulation", "Tremolo and vibrato: Boss PN-2, Dunlop Rotovibe, Gollmer trem, T-Rex Tapster", "Shields’ board had two PN-2s and a Rotovibe in 1991", "Shields [4]; Halstead [5][11]; Bell [14]", "None documented", "Medium"],
+  ["Pitch", "DigiTech Whammy (original and later)", "Dive-bombs, octaves and harmonies", "Shields [4]; Anderson [8]; Hartridge, who keeps one on its original-model setting for three songs and one for wobbling down a tone or two [26]; Carpenter [33]", "Hartridge’s details above [26]", "High"],
+  ["Pitch", "Boss PS-2; Lexicon pitch shift at +10 and −10 cents", "The cent-level version spreads one guitar into stereo like a natural chorus", "Halstead PS-2 [5]; Guthrie, Lexicon [21]", "Guthrie: +10 and −10 cents [21]", "High"],
+  ["Boost / EQ / compression", "Ibanez CP-9 compressor/limiter, Origin Cali76, MXR Micro Amp", "Always-on compression and a warm volume boost", "Bell: CP-9 always on, Micro Amp usually on [14]; Cali76 as a ‘huge warm volume boost’ [15]; Halstead tried a Cali76 [11]", "Always on [14]", "High"],
+  ["Boost / EQ / compression", "Boss GE-7 graphic EQ", "Shapes and boosts the signal around the fuzz and reverb", "Shields, two units [4]; Berenyi [7]", "Berenyi used it to raise overall level [18]", "Medium"],
+  ["Boost / EQ / compression", "Aphex Aural Exciter (studio)", "Added top-end sheen", "Robin Guthrie ran all of Whirlpool through one [20]", "None documented", "High"],
+  ["Volume / wah", "Cry Baby and volume pedals", "Wah as a filter or sweep; volume pedals for swells", "Bell and Chapterhouse, wah [14][20]; Guthrie, a wah moved by hand on re-recorded tape [21]; Savill, volume pedal first in chain [6]", "None documented", "High"],
+];
+
+export default function App() {
+  return (
+    <Page
+      title="Shoegaze guitar pedals and chains"
+      summary="Who used what, in what order, and what a shoegaze effect plugin would need. Every specific claim is cited; shaky ones are marked."
+      width="wide"
+    >
+      <TableOfContents
+        items={[
+          { label: "Key findings", id: "findings" },
+          { label: "The players", id: "players" },
+          { label: "Documented signal chains", id: "chains" },
+          { label: "Essential pedals by category", id: "pedals" },
+          { label: "Chain order and why", id: "order" },
+          { label: "Studio techniques that aren’t pedals", id: "studio" },
+          { label: "What a shoegaze VST would need", id: "vst" },
+          { label: "Gaps and uncertainty", id: "gaps" },
+          { label: "Sources", id: "sources" },
+        ]}
+      />
+
+      <Section id="findings" heading="Key findings">
+        <Callout lead="There is no single shoegaze chain.">
+          <Text>
+            The sound comes from a small family of parts: fuzz or RAT-style dirt, a big digital reverb or reverse reverb, long delays, a little modulation, and heavy layering through loud amps. The order varies by player, and the best evidence says the most famous sound, Kevin Shields’, puts the reverb before the distortion.
+          </Text>
+        </Callout>
+        <BulletList
+          items={[
+            "Shields’ own account of Loveless: guitar into a mostly clean amp, miked, into a Yamaha SPX90 on reverse reverb at full mix, then into a Marshall that makes the distortion. That is reverb into dirt, the opposite of a normal pedalboard [1].",
+            "The 1990s Slowdive, Lush and Chapterhouse diagrams follow the normal order: drive pedals first, then chorus or phaser, then delay, then a rack reverb (Yamaha FX500, Midiverb III, Quadraverb), into clean amps, often in stereo [5][6][7][8][9].",
+            "Common building blocks across players: ProCo RAT, Boss overdrives, Big Muff-style and Tone Bender-style fuzz, Boss DD-3 delays, Digitech Whammy, Boss PN-2 or other tremolos, Yamaha FX500 and Alesis Midiverb reverbs, and today Strymon BigSky, Eventide Space and TimeFactor [1][5][11][14][15][20].",
+            "Shields avoided chorus and flanger; his motion comes from the tremolo arm (the ‘glide’ technique, with the arm taped so it can’t fully seat) and reverse reverb. Guthrie and Lush leaned on chorus, flanger, Dimension D and detune instead [1][21][37][40].",
+            "Layering matters less than the myth says: Shields says an average track has about one or two guitar tracks, and Only Shallow’s sheet shows three main ones. Hum and Swervedriver really did stack guitars [1][26][30].",
+            "Exact knob settings are mostly undocumented. The best-sourced ones are Shields’ reverse reverb program and full mix, Bell’s Holy Grail on Hall, Neige’s MOD preset and double reverb, and Guthrie’s ±10 cent detune [1][14][21][32].",
+          ]}
+        />
+        <Text>
+          Confidence labels: High means the player, engineer or producer said it in a named interview. Medium means a rig diagram, fan photo write-up or secondary article. Low means Equipboard, forums, hobbyist videos or blogs; those are flagged wherever they appear. Numbers in brackets are the numbered sources at the bottom.
+        </Text>
+      </Section>
+
+      <Section id="players" heading="The players">
+        <Section heading="Kevin Shields, My Bloody Valentine">
+          <BulletList
+            items={[
+              "Guitars and technique: Jazzmasters and Jaguars. He tapes the arm so it can’t seat fully and sets it super loose so only his downward push bends the pitch; he strums while holding the arm. He calls it tone bending as well as pitch bending, because each string changes tension differently. Alternate and invented tunings throughout [1].",
+              "Reverse reverb: found the SPX90’s reverse program in 1988 for the You Made Me Realise EP, and put the full signal through it with the mix fully on. He also used its random reverb program. “I used the SPX90 for most of Loveless” [1]. He also credits an Alesis Midiverb II reverse program, in a quote that reaches me only through Equipboard [36].",
+              "Amps: Marshall JCM800, and Vox AC4 and AC15, which he says brought out the harmonics of open tunings better than a Marshall [1]. Moulder recalls a 1960s Marshall head with a 4x12 and a Vox AC30, with the signal split between them and one SM57 on each [2]. For Only Shallow’s riff he faced a Burman and a Fender Showman at each other with a mic between them and the tremolo running on both, overdubbed it, sampled it in an Akai, played it backwards and an octave higher [1].",
+              "Pedals, two accounts that disagree: Moulder says the distortion mostly came from Roger Mayer Octave Fuzz and Active Fuzz used together, plus a wah and other fuzzes [2]. Price, an assistant engineer, says no EQ, compression or effects pedals were used on guitars in his sessions, only a gated reverse reverb on an SPX90 or Quadraverb [3]. They may describe different sessions.",
+              "Live: the 1991 diagram has a Shredmaster, two GE-7 EQs, two PN-2 tremolos, a Whammy, an 8-Second Sampler and a Rotovibe into an ADA MP-1 preamp and a reverse-reverb unit, then two JCM800 stacks [4]. The 2020s rig is reported as about 60 pedals, mostly fuzz, in six loop systems feeding seven amplifiers under MIDI control, per the builder [35].",
+              "Layers and dryness: Moulder hung blankets and built tents around amps so guitars were dry and upfront, because the tremolo arm adds its own space [1][2]. Compression wasn’t allowed on the album [2].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Slowdive: Neil Halstead, Christian Savill, Rachel Goswell">
+          <BulletList
+            items={[
+              "Reverb was the discovery: at their second demo the producer added reverb to the vocals, then to the guitars, then more. Before that Halstead had “just distortion and delay” [12]. Savill wanted something between My Bloody Valentine and Cocteau Twins, “then adding distortion over the top of that sounded really nice” [12].",
+              "Tunings and layers: alternate tunings for drone notes, two guitarists in different tunings, and layered loops for Pygmalion [12].",
+              "1990s rack: two Yamaha FX500 units with Slowdive’s sounds pre-programmed, on top of the amp and later racked, plus basic distortion pedals and maybe chorus and reverb [13]. The ‘Soft Focus’ patch is overrated as the Souvlaki sound: Savill says the ‘Lush Strings’ patch may have been used as much [11]. Halstead bought an FX500 again for the reunion, then added many pedals [12].",
+              "1993 chains are in the table below: Halstead into two JC-120s, Savill into two Twin Reverbs [5][6].",
+              "Today: Halstead’s board is Greer boost, OD-3, Gilamondo phaser, Slowdriver, Tapster tremolo, RE-20, String9, DD-7, two TimeFactors, Neunaber Wet. Savill runs stereo into a Twin Reverb and an AC30, with a TS-9, RATs, Corona chorus, Cloudburst, RE-20, DL4, Dig, BigSky, Flint and more. The author suspects the Cloudburst sits before the distortion, which is a guess [11].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Ride: Andy Bell and Mark Gardener">
+          <BulletList
+            items={[
+              "First time round Bell used a Boss DS-1, a Cry Baby wah and a rack Roland GP-16 for everything else; Rickenbacker 330/12 and 360/12 guitars [14]. Amps then were a Hiwatt head into a Marshall cab, now a small Marshall JMP-style 20 W head with a Divided by 13 [15].",
+              "2015 board: Cry Baby, Ibanez CP-9 compressor (always on), Cali76, MXR Micro Amp, Boss DD-3, Holy Grail Nano on Hall, Strymon Mobius, Eventide TimeFactor, Gollmer trem, TS9, Fulltone Octafuzz, Eventide Space [14].",
+              "Bell’s view: shoegaze is “much more about delays creating space” than reverb, but his reverb go-to is the Space’s Black Hole setting. He uses Strymon Deco for tape saturation instead of overdrive, a RAT for general distortion, a Super Fuzz and an octave fuzz, and a compressor on all the time [15]. His TimeFactor lets him play backwards guitar for “Seagull” [14].",
+              "Every effect is in a loop on boards built by Mike Hill, so a failed pedal doesn’t kill the signal [15]. Gardener’s board is known only from fan photos, via Equipboard (low): Small Clone, RAT, Deco, Memory Boy, BigSky, GE-7, Orbit, Phase 100, Cali76, TimeLine [42].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Lush: Miki Berenyi and Emma Anderson">
+          <BulletList
+            items={[
+              "Berenyi: five Boss pedals, unchanged since 1990, into a 12-string, because too many effects “and you may as well be playing a 6-string”. Her role is delay and chorus for ambience, and overdrive or distortion to cut through [17].",
+              "Anderson’s part was heavier on effects, and Robin Guthrie, who produced Spooky, “came up with a lot of that stuff” [17]. Her 1994 rack is a JMP-1 preamp, GP-16 and Quadraverb [8].",
+              "Equipboard lists CH-1, CE-2, DD-3, SD-1, DS-1 and GE-7 from a 1991 Making Music article; low confidence, though it matches the diagram [18][19].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Chapterhouse">
+          <BulletList
+            items={[
+              "Per Stephen Patman (my translation from Japanese): he and Simon Rowe used Yamaha FX500s, Andy Sherriff an Alesis Midiverb III. Amps were a Twin Reverb and a Marshall JMP, a Peavey, and an 80s Fender combo. Sherriff and Rowe used a Boss Super Overdrive, a RAT and a Dunlop wah; Patman a 1970s Boss OD-1 and a 1970s Big Muff, which he still uses [20].",
+              "Robin Guthrie ran the whole album through an Aphex Aural Exciter before mastering [20].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Robin Guthrie, Cocteau Twins (proto-shoegaze)">
+          <BulletList
+            items={[
+              "On Garlands his chain was Big Muff, then two Copicat tape echoes with a Clone Theory chorus between them [21]. “I didn’t really know about what order you should connect things up in a chain, so I came upon some monstrous sounds, but purely by accident” [22].",
+              "Later: clean guitars through a Marshall 9000 preamp straight to the desk, a Lexicon pitch shift at +10 and −10 cents for stereo, a Roland Dimension D, and a tempo-synced TC 2290 delay; compressed with a Urei 1178 or dbx 160x and double-tracked [21].",
+              "His broken Boss BF-2 flanger oscillates destructively when the feedback is wound up, and he used it for sweep sounds; a Drawmer gate triggered by sixteenth-note clicks and a hand-moved Cry Baby made the pulsing on Pitch the Baby [21].",
+              "A forum poster’s Roland GP-16 patches that approximate his sound are chains like distortion-compressor → phaser → short 32 ms delay → flanger → long delay. They are the poster’s recipes, not Guthrie’s; low confidence [23].",
+            ]}
+          />
+        </Section>
+
+        <Section heading="The Jesus and Mary Chain, Swervedriver, Catherine Wheel, Medicine">
+          <BulletList
+            items={[
+              "JAMC (William Reid): a second-hand Shin-Ei 8Tr fuzz/wah bought for ten pounds, a semi-acoustic Gretsch and a Twin Reverb; the feedback was made in the room, and separate feedback tracks were recorded and fed into the mix [24][25].",
+              "Swervedriver: Franklin plays a pair of 1962 Jazzmasters and uses many Boss pedals, including a broken Feedbacker & Distortion that oscillates, and an RE-20 for end-of-song swells. Hartridge uses two Whammys and an Echo Park for backwards tape effects; they lay pedals out in semicircles rather than on boards. Franklin on layering: “Why wouldn’t you?” [26].",
+              "Catherine Wheel: the 1995 diagram is a long chain of Boss modulation plus a Uni-Vibe and Dyna Comp [10]. I found no interview detail for them.",
+              "Medicine (Brad Laner): I found no documented pedal chain in the sources I read. Treat as a gap.",
+            ]}
+          />
+        </Section>
+
+        <Section heading="Modern: DIIV, Nothing, Whirr, Hum, Alcest, Deftones">
+          <BulletList
+            items={[
+              "DIIV: Cole’s board is half gain pedals (RAT, Fulltone OCD, Gray Channel, Boss OD-200) with Strymon TimeLine and BigSky for delay and reverb, all MIDI-controlled via an RJM Mastermind; Bailey adds a Chase Bliss Preamp MKII. They face amps backwards for feedback and moved to Hiwatt-style amps because pedal distortion didn’t suit their old Roland amp [27].",
+              "Nothing: a gear-talk video (jokey, auto-transcript; low) names a Boss DD-6, a TC Hall of Fame reverb, an MXR Phase 90 and a Fulltone OCD [28]. Whirr’s equivalent video is too unreliable to list [29].",
+              "Hum (heavy, space-rock adjacent): producer Cleversley recorded Hiwatt and Orange amps, with each guitar track tripled and miked with two mics each, no EQ or compression other than the tape [30]. A forum chain exists (low) [31].",
+              "Alcest’s Neige: one Bogner Ecstasy Red Mini distortion, TC Hall of Fame on its MOD preset plus an MXR M300, and a Boss DD-3. His advice: for a Slowdive-type ocean, run two reverbs at once [32].",
+              "Deftones’ Stephen Carpenter is relevant only for the ambient layer: Bogner heads and an Axe-Fx hybrid, with Eventide H9, Strymon BigSky, Mobius and TimeLine, a TC 2290, Boss FZ-1 and ZVEX Fuzz Factory on a rack of pedals [33].",
+            ]}
+          />
+        </Section>
+      </Section>
+
+      <Section id="chains" heading="Documented signal chains">
+        <Table columns={["Player / era", "Order, guitar to amp", "Source", "Confidence"]} rows={CHAINS} />
+        <Text>
+          Guitar Geek diagrams were built from 1990s interviews and photos and were later republished by Guitar.com [4]. A fan site called the Shields one plausible but possibly undersized [35]. No diagram reflects knob settings.
+        </Text>
+      </Section>
+
+      <Section id="pedals" heading="Essential pedals by category">
+        <Table columns={["Category", "Unit", "What it does in the sound", "Who used it", "Documented setting", "Confidence"]} rows={PEDALS} />
+      </Section>
+
+      <Section id="order" heading="Chain order and why">
+        <Text>
+          This section is my synthesis of the sources above, not something one player stated.
+        </Text>
+        <BulletList
+          items={[
+            "Drive first, time-based effects last is the default. Halstead, Savill, Berenyi and Guthrie all put distortion or fuzz before chorus, phaser, delay and reverb. Reverb after dirt keeps the tails clean and wide [5][6][7][21].",
+            "Reverb into distortion is the ‘wall of sound’ alternative. Shields fed the SPX90’s output into a Marshall, so the swells are compressed and saturated along with the notes [1]. Savill’s “distortion over the top” of reverb points the same way [12]. The Cloudburst-before-distortion idea for Slowdive is only a blogger’s guess [11].",
+            "Exceptions exist. Catherine Wheel’s 1995 diagram puts a delay before the distortion [10]; Guthrie’s early chain puts the fuzz first and then two echoes [21]; Chapterhouse runs RAT into SD-1 into the Midiverb [9].",
+            "Compression or a boost goes first, and stays on. Bell’s CP-9 is always on [14][15] and, per his old blog quoted on Equipboard (low), the first thing his guitar goes into [43]; Catherine Wheel’s Dyna Comp is late in the chain, so even this varies [10].",
+            "Stereo and dual amps are part of the sound. Shields used two JCM800 stacks live and split to a Marshall and a Vox in the studio; Slowdive ran two JC-120s or two Twin Reverbs; Savill adds an AC30; Guthrie made stereo with ±10 cent detune [2][4][5][6][11][21].",
+            "Order is not sacred and players prefer routing flexibility. Bell’s boards have every pedal in a loop and Shields’ rig runs through six loop systems and MIDI switching, which is what a reorderable plugin would model [15][35].",
+          ]}
+        />
+      </Section>
+
+      <Section id="studio" heading="Studio techniques that aren’t pedals">
+        <BulletList
+          items={[
+            "Tremolo-arm ‘glide’ playing: held arm, loose spring, downward bends only, plus detuned tunings [1].",
+            "Reverse reverb in the studio rack at full wet, tracked as part of the guitar sound rather than added at the mix; Shields printed it that way [1][3].",
+            "Dry, tented amps so the tremolo arm and reverb supply the space; no compression on guitars [1][2].",
+            "Two amps with different tremolo rates facing each other, overdubbed, sampled, reversed and pitched up an octave for the Only Shallow riff [1].",
+            "Amp splits: Marshall plus Vox, each on its own mic [2]; Slowdive and Savill’s stereo pairs [5][6][11].",
+            "Layering, but not in the way the myth says. Shields: about one or two guitar tracks on average [1][37]. Hum tripled their guitars and added many more [30]. Swervedriver layered routinely [26]. Slowdive layered loops on Pygmalion [12].",
+            "Detune and double tracking: Guthrie’s ±10 cents for stereo and routine double tracking, compressed to tape [21].",
+            "Gating tricks: Guthrie’s click-triggered noise gate on delayed guitar, re-recorded through a hand-moved wah [21].",
+            "Separately recorded feedback tracks mixed in for dynamics (JAMC) [25]; tape varispeed to set final pitch (Shields) [1]; a whole-album exciter pass (Chapterhouse by Guthrie) [20].",
+          ]}
+        />
+      </Section>
+
+      <Section id="vst" heading="What a shoegaze VST would need">
+        <Callout tone="info" lead="Suggestions only; Don decides.">
+          <Text>
+            Everything below is my reading of the evidence, written to help pick a scope. The strongest findings are that order varies and that reverse reverb and fuzz are the identity of the sound.
+          </Text>
+        </Callout>
+        <Diagram
+          direction="horizontal"
+          nodes={[
+            { id: "boost", label: "Comp / boost" },
+            { id: "drive", label: "Fuzz / drive" },
+            { id: "pitch", label: "Pitch" },
+            { id: "mod", label: "Modulation" },
+            { id: "delay", label: "Delay" },
+            { id: "reverb", label: "Reverb" },
+            { id: "amp", label: "Amp / saturation" },
+            { id: "eq", label: "EQ / stereo out" },
+          ]}
+          edges={[
+            { from: "boost", to: "drive" },
+            { from: "drive", to: "pitch" },
+            { from: "pitch", to: "mod" },
+            { from: "mod", to: "delay" },
+            { from: "delay", to: "reverb" },
+            { from: "reverb", to: "amp", label: "wall of sound" },
+            { from: "amp", to: "eq" },
+          ]}
+        />
+        <Text>
+          Suggested default order, matching the 1990s diagrams with the amp stage last. Moving the reverb block ahead of the drive block gives the Shields order.
+        </Text>
+        <Properties
+          items={[
+            { label: "Comp / boost", value: "Always-on compressor and clean boost (CP-9, Cali76, Micro Amp style [14][15]). Controls: threshold or sustain, level, blend." },
+            { label: "Fuzz / drive", value: "At least four voicings: Big Muff style, Tone Bender or octave-fuzz style with a gate control (the gating Moulder describes [2]), RAT style, and a Boss SD-1 or TS-style overdrive. Controls: gain or sustain, tone, level, gate." },
+            { label: "Pitch", value: "Whammy-style with range and a down-only or momentary mode; a ±10 cent stereo detune (Guthrie [21]); optional ‘glide’ block that adds slow downward pitch bends, in the spirit of the tremolo arm [1]." },
+            { label: "Modulation", value: "Chorus (CE-2 and Dimension D flavours), flanger, phaser, tremolo/vibrato and pan tremolo (PN-2 [4][5]). Two slots, so chorus plus phaser works." },
+            { label: "Delay", value: "Clean digital (DD-3 style) and tape-style (RE-201 style, with wobble); tempo sync, feedback up to self-oscillation, modulation, and a long hold or loop mode (PDS8000, 8-second sampler [4][5])." },
+            { label: "Reverb", value: "Reverse and gated-reverse (SPX90, Midiverb bloom), a long dark ‘Black Hole’ style reverb [15], and a soft-focus mod-reverb (FX500 [11][13]). Controls: size, decay, pre-delay, liveness or damping, reverse time, mix up to 100% wet, stereo width." },
+            { label: "Amp / saturation", value: "A cranked-amp stage (Marshall and Vox flavours [1][2]) that can sit last or in the middle, so reverb can feed it." },
+            { label: "EQ / output", value: "A 7-band graphic (GE-7 style [4][7]), high and low cut on the wet path, stereo width, and two parallel paths to imitate dual amps [2][4]." },
+          ]}
+        />
+        <Text>
+          Reorderability: the evidence supports free ordering of blocks with per-block bypass, because players differ and Bell and Shields both use loop switching [15][35]. A simple version is a slot strip with drag to reorder and a one-click ‘reverb before amp’ switch. As with ModBank, every parameter should be automatable.
+        </Text>
+        <Text>
+          Which classic units to model first, in order of how much of the sound they carry: the SPX90 reverse reverb and Midiverb bloom programs; the fuzz voicings (Muff, Tone Bender and octave fuzz, RAT); the DD-3 digital delay and a Space Echo type tape delay; the FX500 soft-focus reverb; Boss chorus, flanger and Dimension D; the PN-2 tremolo; and a Whammy-style pitch block. Keeping the UI names generic, as with ModBank, avoids using brand names.
+        </Text>
+      </Section>
+
+      <Section id="gaps" heading="Gaps and uncertainty">
+        <BulletList
+          items={[
+            "Shields’ SPX90 numbers (room size 20, liveness 6 to 7, delay 75 ms) trace to a forum post via a hobbyist video [38]; Shields himself only says reverse program, full mix [1]. The Midiverb II program number differs between sources (43 on one blog, 34, 45 and 49 in a hobbyist video) [39][44].",
+            "Moulder says pedals did the distortion on Loveless; Price says no pedals were used in his sessions [2][3]. I could not reconcile them.",
+            "The Guitar Geek diagrams are the only source for several chain orders, and I read the cabling from images. The Shields diagram names an SPX-900, not an SPX90 [4].",
+            "Slowdive’s FX500 patch contents, and typical knob settings for fuzzes, delays and modulation, are not documented in any reliable source I found.",
+            "Catherine Wheel, Medicine and William Reid’s wider rig have little documentation in what I read. I found no Memory Man use. The Chapterhouse quotes are my translation of a Japanese interview.",
+            "Equipboard, forums, hobbyist videos and blogs are low confidence and are marked as such. The Nothing and Whirr videos are jokey, auto-transcribed and not safe to quote for exact gear.",
+          ]}
+        />
+      </Section>
+
+      <Section id="sources" heading="Sources">
+        <LinkCards links={SOURCES} numbered />
+      </Section>
+    </Page>
+  );
+}
+
+
+</cursor_untrusted_data_1337>
