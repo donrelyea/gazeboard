@@ -1,5 +1,7 @@
 #include "Dsp/Presets.h"
 
+#include <algorithm>
+#include <cmath>
 #include <initializer_list>
 #include <vector>
 
@@ -20,6 +22,86 @@ void blank (EngineState& s)
         for (int k = 0; k < kKnobs; ++k)
             s.slot[i].k[k] = knobInfo (Empty, k).def;
     }
+}
+
+void ensureFlatGraphic (EngineState& s)
+{
+    int others[kSlots];
+    int nOthers = 0;
+    int graphic = -1;
+    for (int i = 0; i < kSlots; ++i)
+    {
+        const int type = (int) std::lround (s.slot[i].type);
+        if (type == Empty)
+            continue;
+        if (type == Graphic)
+            graphic = i;
+        else
+            others[nOthers++] = i;
+    }
+
+    const bool alreadyLast = graphic >= 0 && [&]
+    {
+        const float pos = s.slot[graphic].pos;
+        for (int n = 0; n < nOthers; ++n)
+        {
+            const int i = others[n];
+            if (s.slot[i].pos > pos || (s.slot[i].pos == pos && i > graphic))
+                return false;
+        }
+        return true;
+    }();
+
+    if (alreadyLast)
+    {
+        s.slot[graphic].bypass = 0.f;
+        s.slot[graphic].path = 0.f;
+        for (int k = 0; k < kKnobs; ++k)
+            s.slot[graphic].k[k] = 0.5f;
+        return;
+    }
+
+    if (graphic >= 0)
+    {
+        s.slot[graphic].type = (float) Empty;
+        s.slot[graphic].bypass = 1.f;
+    }
+
+    int dest = -1;
+    for (int i = 0; i < kSlots; ++i)
+        if ((int) std::lround (s.slot[i].type) == Empty)
+        {
+            dest = i;
+            break;
+        }
+    if (dest < 0 && nOthers > 0)
+    {
+        // Every slot is full. Drop the last non-amp pedal so the graphic
+        // can sit at the end. No current factory board hits this.
+        dest = others[nOthers - 1];
+        for (int n = nOthers - 1; n >= 0; --n)
+        {
+            const int type = (int) std::lround (s.slot[others[n]].type);
+            if (categoryOf (type) != CatAmp)
+            {
+                dest = others[n];
+                break;
+            }
+        }
+    }
+    if (dest < 0)
+        return;
+
+    float pos = 0.f;
+    for (int n = 0; n < nOthers; ++n)
+        if (others[n] != dest)
+            pos = std::max (pos, s.slot[others[n]].pos + 1.f);
+    s.slot[dest].type = (float) Graphic;
+    s.slot[dest].bypass = 0.f;
+    s.slot[dest].path = 0.f;
+    s.slot[dest].pos = pos;
+    for (int k = 0; k < kKnobs; ++k)
+        s.slot[dest].k[k] = 0.5f;
 }
 
 int add (EngineState& s, int n, int type, std::initializer_list<float> ks, int path = 0)
@@ -48,6 +130,7 @@ const std::vector<Preset>& all()
         std::vector<Preset> p;
         auto push = [&] (const char* name, const char* cat, const char* source, const char* conf, bool ear, EngineState s)
         {
+            ensureFlatGraphic (s);
             p.push_back ({ name, cat, source, conf, ear, std::move (s) });
         };
 

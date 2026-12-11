@@ -454,6 +454,8 @@ OrderList computeOrder (const EngineState& s)
             const int type = (int) std::lround (s.slot[i].type);
             if (type <= Empty || type >= TypeCount)
                 continue;
+            if (categoryOf (type) == CatEq)
+                continue;
             int path = split ? (int) std::lround (s.slot[i].path) : 0;
             path = std::max (0, std::min (2, path));
             if (path != pathFilter)
@@ -484,6 +486,31 @@ OrderList computeOrder (const EngineState& s)
     pushSorted (out.series, out.nSeries, 0);
     pushSorted (out.pathA, out.nA, 1);
     pushSorted (out.pathB, out.nB, 2);
+
+    // The graphic is the end of the chain, after the series pedals and after
+    // the A/B mix, so it trims the sound that leaves the board.
+    int eq[kSlots];
+    float eqPos[kSlots];
+    int nEq = 0;
+    for (int i = 0; i < kSlots; ++i)
+    {
+        const int type = (int) std::lround (s.slot[i].type);
+        if (categoryOf (type) != CatEq)
+            continue;
+        eq[nEq] = i;
+        eqPos[nEq] = s.slot[i].pos;
+        ++nEq;
+    }
+    for (int a = 0; a < nEq; ++a)
+        for (int b = a + 1; b < nEq; ++b)
+            if (eqPos[b] < eqPos[a] || (eqPos[b] == eqPos[a] && eq[b] < eq[a]))
+            {
+                std::swap (eq[a], eq[b]);
+                std::swap (eqPos[a], eqPos[b]);
+            }
+    for (int i = 0; i < nEq; ++i)
+        out.post[i] = eq[i];
+    out.nPost = nEq;
     return out;
 }
 

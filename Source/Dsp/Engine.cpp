@@ -377,15 +377,20 @@ struct Engine::Impl
             {
                 s.bq[0].setPeak (srF, type == Stack ? 750.f : 900.f, 0.8f, displayFromNorm (type, type == Stack ? 2 : 1, type == Stack ? k[2] : k[1]));
                 s.bq[1].setPeak (srF, type == Stack ? 750.f : 900.f, 0.8f, displayFromNorm (type, type == Stack ? 2 : 1, type == Stack ? k[2] : k[1]));
-                s.bq[2].setPeak (srF, 110.f, 0.8f, type == Stack ? 3.5f : 2.f);
-                s.bq[3].setPeak (srF, 110.f, 0.8f, type == Stack ? 3.5f : 2.f);
-                s.bq[4].setPeak (srF, 2400.f, 0.9f, type == Stack ? 2.2f : 3.4f);
-                s.bq[5].setPeak (srF, 2400.f, 0.9f, type == Stack ? 2.2f : 3.4f);
-                const float lp = type == Stack ? 4900.f : lerpf (8600.f, 2400.f, k[3]);
-                s.bq[6].setLowpass (srF, lp, 0.7f);
-                s.bq[7].setLowpass (srF, lp, 0.7f);
-                s.bq[8].setHighpass (srF, type == Stack ? 85.f : 90.f, 0.7f);
-                s.bq[9].setHighpass (srF, type == Stack ? 85.f : 90.f, 0.7f);
+                s.bq[2].setPeak (srF, type == Stack ? 115.f : 110.f, type == Stack ? 1.05f : 0.8f, type == Stack ? 6.0f : 2.f);
+                s.bq[3].setPeak (srF, type == Stack ? 115.f : 110.f, type == Stack ? 1.05f : 0.8f, type == Stack ? 6.0f : 2.f);
+                s.bq[4].setPeak (srF, 2400.f, 0.9f, type == Stack ? 0.6f : 3.4f);
+                s.bq[5].setPeak (srF, 2400.f, 0.9f, type == Stack ? 0.6f : 3.4f);
+                const float lp = type == Stack ? 5400.f : lerpf (8600.f, 2400.f, k[3]);
+                s.bq[6].setLowpass (srF, lp, type == Stack ? 0.6f : 0.7f);
+                s.bq[7].setLowpass (srF, lp, type == Stack ? 0.6f : 0.7f);
+                s.bq[8].setHighpass (srF, type == Stack ? 40.f : 90.f, 0.7f);
+                s.bq[9].setHighpass (srF, type == Stack ? 40.f : 90.f, 0.7f);
+                if (type == Stack)
+                {
+                    s.bq[10].setPeak (srF, 320.f, 0.7f, 3.2f);
+                    s.bq[11].setPeak (srF, 320.f, 0.7f, 3.2f);
+                }
                 if (type == Combo)
                 {
                     s.bq[10].setHighpass (srF, 1800.f, 0.7f);
@@ -439,14 +444,15 @@ struct Engine::Impl
         const int series = listLatency (order.series, order.nSeries);
         const int a = listLatency (order.pathA, order.nA);
         const int b = listLatency (order.pathB, order.nB);
+        const int post = listLatency (order.post, order.nPost);
         if (order.nA == 0 && order.nB == 0)
-            latency = series;
+            latency = series + post;
         else if (order.nA == 0)
-            latency = series + b;
+            latency = series + b + post;
         else if (order.nB == 0)
-            latency = series + a;
+            latency = series + a + post;
         else
-            latency = series + std::max (a, b);
+            latency = series + std::max (a, b) + post;
     }
 
     void writeBuf (Slot& s, float l, float r)
@@ -586,11 +592,15 @@ struct Engine::Impl
                 }
                 case Stack:
                 {
-                    float y = std::tanh (x * (1.f + drive * 58.f));
-                    y = std::tanh (y * 2.0f);
-                    if (y < 0.f)
-                        y *= 0.8f;
-                    return std::tanh (y * 1.35f);
+                    // Softer and slightly asymmetric. Bass is not high-passed
+                    // before this stage, so the low strings still reach the clip.
+                    const float g = 0.85f + drive * 36.f;
+                    float y = x * g;
+                    if (y >= 0.f)
+                        y = std::tanh (y * 0.9f);
+                    else
+                        y = -std::tanh (-y * 0.62f) * 0.9f;
+                    return std::tanh (y * 1.2f);
                 }
                 case Combo:
                 {
@@ -1132,6 +1142,8 @@ struct Engine::Impl
                 {
                     wL = shelf (wL, 0, displayFromNorm (Stack, 1, k[1]), 140.f, true);
                     wR = shelf (wR, 1, displayFromNorm (Stack, 1, k[1]), 140.f, true);
+                    wL = s.bq[10].process (wL);
+                    wR = s.bq[11].process (wR);
                     wL = s.bq[0].process (wL);
                     wR = s.bq[1].process (wR);
                     wL = shelf (wL, 2, displayFromNorm (Stack, 3, k[3]), 2200.f, false);
@@ -1155,8 +1167,26 @@ struct Engine::Impl
                 wL = s.bq[4].process (wL);
                 wR = s.bq[5].process (wR);
                 const float master = dbToGain (displayFromNorm (type, type == Stack ? 5 : 4, type == Stack ? k[5] : k[4]));
-                oL = std::tanh (wL * 1.15f) * master;
-                oR = std::tanh (wR * 1.15f) * master;
+                if (type == Stack)
+                {
+                    // The cab low-pass is the last tone stage. A hard clip here
+                    // would put the fizz back, so only catch peaks past full scale.
+                    auto keep = [] (float x)
+                    {
+                        const float ax = std::fabs (x);
+                        if (ax <= 1.05f)
+                            return x;
+                        const float sign = x < 0.f ? -1.f : 1.f;
+                        return sign * (1.05f + 0.08f * std::tanh ((ax - 1.05f) / 0.08f));
+                    };
+                    oL = keep (wL) * master;
+                    oR = keep (wR) * master;
+                }
+                else
+                {
+                    oL = std::tanh (wL * 1.15f) * master;
+                    oR = std::tanh (wR * 1.15f) * master;
+                }
                 break;
             }
             case Graphic:
@@ -1388,6 +1418,8 @@ void Engine::process (float** channels, int numChannels, int numSamples)
                 r = aR * (1.f - mix) + bR * mix;
             }
         }
+
+        e.runList (e.order.post, e.order.nPost, l, r);
 
         const float w = clampf (e.widthSm / 100.f, 0.f, 2.f);
         const float mid = 0.5f * (l + r);

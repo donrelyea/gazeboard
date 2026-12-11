@@ -16,7 +16,7 @@ This project uses JUCE under the **GNU AGPLv3** option, the same license as Gaze
 
 Every factory preset is a set of parameter values in `Source/Dsp/Presets.cpp`. There are no sampled waveforms in the plugin.
 
-The files in `demos/` are rendered by `GazeBoardRender` from a Karplus-Strong guitar phrase written in `Source/RenderMain.cpp`. They are not recordings of anyone's performance and they are not samples from a sample library. They are part of this repository and are covered by the same AGPLv3 terms as the rest of the source. Each before/after pair is peak-normalized together so the louder of the two sits near -1 dBFS.
+The files in `demos/` are rendered by `GazeBoardRender` from a Karplus-Strong guitar phrase written in `Source/RenderMain.cpp`. They are not recordings of anyone's performance and they are not samples from a sample library. They are part of this repository and are covered by the same AGPLv3 terms as the rest of the source. Each before/after pair is peak-normalized together so the louder of the two sits near -1 dBFS. `stack-before.mp3` was rendered from the 1.0 Stack voicing and kept so it can be compared with `stack-after.mp3`.
 
 ## Hardware names
 

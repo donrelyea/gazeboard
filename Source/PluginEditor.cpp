@@ -648,6 +648,7 @@ std::vector<int> Editor::signalOrder() const
     push (order.series, order.nSeries);
     push (order.pathA, order.nA);
     push (order.pathB, order.nB);
+    push (order.post, order.nPost);
     for (int i = 0; i < kSlots; ++i)
         if (! seen[i])
             v.push_back (i);
@@ -972,7 +973,7 @@ void Editor::paint (juce::Graphics& g)
     g.drawText ("GAZEBOARD", 18, 10, 240, 32, juce::Justification::left);
     g.setFont (juce::FontOptions (12.f));
     g.setColour (ink().withAlpha (0.8f));
-    g.drawText ("shoegaze pedalboard", 20, 40, 220, 16, juce::Justification::left);
+    g.drawText ("shoegaze pedalboard  1.1", 20, 40, 240, 16, juce::Justification::left);
 
     auto board = boardArea.toFloat();
     juce::ColourGradient tolex (juce::Colour (0xff4a2430), board.getTopLeft(), juce::Colour (0xff2a141c), board.getBottomRight(), false);
@@ -1021,6 +1022,17 @@ void Editor::paint (juce::Graphics& g)
         cable (series.back(), pathA.front(), juce::Colour (0xff8d2a2a));
     if (! series.empty() && ! pathB.empty())
         cable (series.back(), pathB.front(), juce::Colour (0xff24508d));
+    std::vector<int> post (routed.post, routed.post + routed.nPost);
+    link (post, juce::Colour (0xffe6c27a));
+    int intoEq = -1;
+    if (! pathB.empty())
+        intoEq = pathB.back();
+    else if (! pathA.empty())
+        intoEq = pathA.back();
+    else if (! series.empty())
+        intoEq = series.back();
+    if (intoEq >= 0 && ! post.empty())
+        cable (intoEq, post.front(), juce::Colour (0xffe6c27a));
 
     auto meter = [&] (juce::Rectangle<int> r, float amount, const juce::String& label)
     {

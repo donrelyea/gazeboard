@@ -29,7 +29,7 @@ GazeBoard is not affiliated with any manufacturer named below.
 | Bloom | Reverb | Alesis Midiverb II / III | The tail opens after the pick, with a darker, coarser top |
 | Dark Vast | Reverb | Eventide Space "Black Hole", Andy Bell's shoegaze reverb | Long, dark, wide, slow modulation |
 | Soft Focus | Reverb | Yamaha FX500 soft-focus / lush strings kind of patch | Reverb with a chorus on the wet path |
-| Stack | Amp | Marshall JCM800-style head, the amp Shields fed the reverse into | Place it anywhere. High gain, a mid-forward tone, a cab filter |
+| Stack | Amp | Marshall JCM800-style head, the amp Shields fed the reverse into | Place it anywhere. Softer asymmetric clip, bass left intact into the clip, a low-mid bump, a speaker resonance near 115 Hz, and a cab low-pass near 4.8 kHz |
 | Combo | Amp | Vox AC30 / AC15 chime, and the clean Fender twins in the 1990s diagrams | Less gain, a bright top, a cut control |
 | Graphic | EQ | Boss GE-7 | 100, 200, 400, 800, 1.6k, 3.2k, 6.4k Hz, plus level |
 

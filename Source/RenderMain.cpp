@@ -213,5 +213,31 @@ int main (int argc, char** argv)
     renderPair (dir, "mary-chain", "Mary Chain", dry);
     renderPair (dir, "glide", "Glide", dry);
     renderPair (dir, "fuzz-gate", "Fuzz Gate Chug", dry);
+
+    gb::EngineState stack = gb::defaultState();
+    for (int i = 0; i < gb::kSlots; ++i)
+    {
+        stack.slot[i].type = gb::Empty;
+        stack.slot[i].bypass = 1.f;
+        stack.slot[i].pos = (float) i;
+    }
+    stack.slot[0].type = gb::Stack;
+    stack.slot[0].bypass = 0.f;
+    stack.slot[0].pos = 0.f;
+    const float stackKnobs[6] = { 0.72f, 0.56f, 0.58f, 0.52f, 0.48f, 0.58f };
+    for (int k = 0; k < 6; ++k)
+        stack.slot[0].k[k] = stackKnobs[k];
+    stack.limit = 1.f;
+    auto stackOut = process (stack, dry);
+    float peak = 1.0e-6f;
+    for (const auto* ch : { &stackOut.l, &stackOut.r })
+        for (float x : *ch)
+            peak = std::max (peak, std::fabs (x));
+    const float g = 0.89f / peak;
+    for (auto* ch : { &stackOut.l, &stackOut.r })
+        for (float& x : *ch)
+            x *= g;
+    writeWav (dir + "/stack-after.wav", stackOut.l, stackOut.r);
+    std::cout << "rendered stack\n";
     return 0;
 }

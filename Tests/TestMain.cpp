@@ -223,6 +223,14 @@ void testPresets()
             CHECK (v >= spec.min - 0.05f);
             CHECK (v <= spec.max + 0.05f);
         }
+        const auto chain = gb::computeOrder (p.state);
+        CHECK (chain.nPost == 1);
+        const int eq = chain.post[0];
+        CHECK ((int) std::lround (p.state.slot[eq].type) == gb::Graphic);
+        for (int k = 0; k < gb::kKnobs; ++k)
+            CHECK (std::fabs (p.state.slot[eq].k[k] - 0.5f) < 1.0e-4f);
+        for (int i = 0; i < chain.nSeries; ++i)
+            CHECK ((int) std::lround (p.state.slot[chain.series[i]].type) != gb::Graphic);
         std::string name;
         gb::EngineState back;
         const std::string text = gb::writePresetText (p.name, p.state);

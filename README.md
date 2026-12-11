@@ -1,5 +1,7 @@
 # GazeBoard
 
+Version 1.1. The Stack amp is voiced darker and heavier than 1.0, and every factory board ends with a flat graphic EQ.
+
 GazeBoard is a shoegaze guitar pedalboard for Reason and any other host that loads a VST3 or Audio Unit effect. Twelve slots each hold any pedal. You can bypass them, drag them into a new order, split the end of the chain across two paths, and recall the chains documented for the bands in the research notes.
 
 The panel is labeled **GazeBoard**. The name in the host is GazeBoard. It is built for Reason Studios on macOS, which loads VST3 effects as rack devices.
@@ -24,7 +26,9 @@ The default order matches the research block list: comp, drive, pitch, modulatio
 
 **Wall** puts reverb before drive and before the amp, which is the Kevin Shields order (reverse reverb into the amp that makes the distortion). Wall does not rewrite knob values or the Position lanes. It changes the sort. Turn Wall off to drag your own order. While Wall is on, dragging is ignored so the sort is not fighting the mouse.
 
-**Split** runs every Series pedal first, copies the signal, runs Path A and Path B in parallel, and mixes them with A/B. The shorter path is delayed so the two sides line up. Use it for two amps. With Split off, every slot is series.
+**Split** runs every Series pedal first, copies the signal, runs Path A and Path B in parallel, and mixes them with A/B. The shorter path is delayed so the two sides line up. Use it for two amps. With Split off, every slot is series. A graphic EQ is always after that mix, so it is the last thing in the chain.
+
+The Stack amp keeps the same knobs. The fixed voicing around them is heavier: bass reaches the clipper, the clip is softer and a little asymmetric, there is more low-mid and a speaker bump near 115 Hz, and a cab low-pass near 5.4 kHz takes the edge off the top.
 
 Drive and amp stages are oversampled 2x. Dive, Detune, Glide, Reverse Room, and Gated Reverse report latency, and the dry path inside those pedals is delayed to match. Other pedals leave the dry path immediate. Reordering, and changing which pedal a slot is, fades the output through silence for about 12 ms so the swap does not click. Bypass is a short crossfade, about 8 ms. A soft clip is always on the output. Safety Limit tightens it. Feedback that can self-oscillate (delays, Jet) is saturated so it stays finite.
 
@@ -197,4 +201,4 @@ the `xattr` command above.
 
 ## Demos
 
-`demos/` holds before/after MP3s of a Karplus-Strong guitar phrase, generated for this repository and covered by the AGPL. See [LICENSES.md](LICENSES.md). The pairs are Shields Reverse, Slowdive Savill, Guthrie Garlands, Ride Bell, Mary Chain, Glide, and Fuzz Gate Chug.
+`demos/` holds before/after MP3s of a Karplus-Strong guitar phrase, generated for this repository and covered by the AGPL. See [LICENSES.md](LICENSES.md). The pairs are Shields Reverse, Slowdive Savill, Guthrie Garlands, Ride Bell, Mary Chain, Glide, and Fuzz Gate Chug. `stack-before.mp3` is the 1.0 Stack voicing and `stack-after.mp3` is the 1.1 voicing, same guitar and the same knob values.

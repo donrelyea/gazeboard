@@ -123,6 +123,8 @@ struct OrderList
     int nA = 0;
     int pathB[kSlots] {};
     int nB = 0;
+    int post[kSlots] {};
+    int nPost = 0;
 };
 
 inline int categoryOf (int type)
