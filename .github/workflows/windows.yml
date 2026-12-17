@@ -1,0 +1,93 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  x64:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache JUCE sources
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/build/_deps
+          key: juce-9.0.6-${{ runner.os }}-x64-v1
+          restore-keys: |
+            juce-9.0.6-${{ runner.os }}-x64-
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: pluginval
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          curl.exe -fsSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force -Path pluginval-win | Out-Null
+          tar.exe -xf pluginval.zip -C pluginval-win
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem -Path pluginval-win -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+          $bin = Get-ChildItem -Path pluginval-win -Recurse -Filter pluginval.exe | Select-Object -First 1
+          if (-not $bin) { throw 'pluginval.exe was not found in pluginval_Windows.zip' }
+          $plugin = Get-ChildItem -Path build -Recurse -Filter GazeBoard.vst3 |
+            Where-Object { $_.FullName -match 'artefacts\\Release\\VST3\\GazeBoard\.vst3$' } |
+            Select-Object -First 1
+          if (-not $plugin) {
+            Get-ChildItem -Path build -Recurse -Filter *.vst3 -ErrorAction SilentlyContinue |
+              ForEach-Object { Write-Host $_.FullName }
+            throw 'GazeBoard.vst3 was not found under build'
+          }
+          Write-Host "pluginval binary: $($bin.FullName)"
+          Write-Host "Validating $($plugin.FullName)"
+          & $bin.FullName --strictness-level 5 --skip-gui-tests --validate-in-process --timeout-ms 360000 $plugin.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage bundles
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $plugin = Get-ChildItem -Path build -Recurse -Filter GazeBoard.vst3 |
+            Where-Object { $_.FullName -match 'artefacts\\Release\\VST3\\GazeBoard\.vst3$' } |
+            Select-Object -First 1
+          if (-not $plugin) { throw 'GazeBoard.vst3 was not found under build' }
+          $exe = Get-ChildItem -Path build -Recurse -Filter GazeBoard.exe |
+            Where-Object { $_.FullName -match 'artefacts\\Release\\Standalone\\GazeBoard\.exe$' } |
+            Select-Object -First 1
+          if (Test-Path dist) { Remove-Item -Recurse -Force dist }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item -Recurse -Path $plugin.FullName -Destination dist
+          if (-not (Test-Path (Join-Path dist 'GazeBoard.vst3'))) { throw 'Failed to stage GazeBoard.vst3' }
+          if ($exe) {
+            Copy-Item -Path $exe.FullName -Destination (Join-Path dist 'GazeBoard.exe')
+            Write-Host "Staged $($exe.FullName)"
+          } else {
+            Write-Host 'Standalone GazeBoard.exe was not built; the zip will not include it.'
+          }
+          Copy-Item README.md, LICENSES.md dist
+          Copy-Item packaging/INSTALL-WINDOWS.txt dist/INSTALL-WINDOWS.txt
+
+      - name: Zip artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path GazeBoard-Windows-x64.zip) { Remove-Item -Force GazeBoard-Windows-x64.zip }
+          tar.exe -a -c -f (Join-Path (Get-Location) 'GazeBoard-Windows-x64.zip') -C dist .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GazeBoard-Windows-x64
+          path: GazeBoard-Windows-x64.zip
+          if-no-files-found: error
