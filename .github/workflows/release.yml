@@ -269,6 +269,10 @@ jobs:
             *) echo "Refusing to publish an unexpected tag." >&2; exit 1 ;;
           esac
 
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -276,6 +280,7 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.macos.outputs.tag }}
           SIGNED: ${{ needs.macos.outputs.signed }}
         run: |
