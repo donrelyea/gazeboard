@@ -16,6 +16,21 @@ The program is free software under the GNU Affero General Public License v3. The
 
 ![Guthrie Garlands](docs/screenshots/board-guthrie.png)
 
+## Downloads / Testing
+
+macOS universal and Windows x64 builds are published on
+[GitHub Releases](https://github.com/donrelyea/gazeboard/releases/latest).
+The files are public. A GitHub account is not required.
+
+- **macOS:** `GazeBoard-macOS-universal.zip` (VST3, Audio Unit, and the standalone app).
+  Install the VST3 as in [Install in Reason](#install-in-reason).
+- **Windows x64:** `GazeBoard-Windows-x64.zip`. Copy `GazeBoard.vst3` to
+  `C:\Program Files\Common Files\VST3\` and rescan plug-ins in the DAW.
+  `GazeBoard.exe` in that zip is the standalone app. `INSTALL-WINDOWS.txt`
+  in the zip repeats these steps.
+
+Each push and pull request also uploads the same zips as workflow artifacts.
+
 ## The board
 
 Twelve slots, two rows of six. Each slot is one pedal: a footswitch, an LED that lights when the pedal is on, and the knobs for that type. Click the name to pick a pedal. Drag the name to another slot to swap their places in the chain. Right-click for remove, swap with the next pedal, and Series / Path A / Path B. The small × removes the pedal.
@@ -164,6 +179,19 @@ Products land under `build/GazeBoard_artefacts/Release/`:
 - `AU/GazeBoard.component`
 - `Standalone/GazeBoard.app`
 
+Windows x64, Release, with the Visual Studio generator:
+
+```bat
+cmake -S . -B build -A x64
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+Products land under `build/GazeBoard_artefacts/Release/`:
+
+- `VST3/GazeBoard.vst3`
+- `Standalone/GazeBoard.exe`
+
 ## Tests
 
 `GazeBoardTests` does not link JUCE. It checks that the parameter table is 153 ids, unique, with defaults inside range, and that preset 0 matches those defaults. It checks that swapping two Position values changes the processing order and does not change knob values or the id of `s3_k1`. It checks that Wall places the reverb before the drive and the amp without changing knob values.
@@ -177,12 +205,23 @@ the universal VST3, AU, and standalone app, runs the unit tests, renders the
 audition demos, runs [pluginval](https://github.com/Tracktion/pluginval) 1.0.4
 at strictness 5 (GUI fuzzing skipped), and uploads `GazeBoard-macOS-universal.zip`.
 
-Download it from the workflow run's **Artifacts** section. The zip contains
-the plugin bundles, `demos/`, and this README.
+`.github/workflows/windows.yml` builds the Release x64 VST3 and standalone
+with MSVC, runs the unit tests, runs pluginval 1.0.4 at the same strictness,
+and uploads `GazeBoard-Windows-x64.zip` (the plug-in, the standalone exe when
+it was built, this README, `LICENSES.md`, and `INSTALL-WINDOWS.txt`).
 
-JUCE sources are cached between runs. The compile itself uses ccache when it
-is installed. The job is capped at 60 minutes and builds with three parallel
-jobs.
+`.github/workflows/release.yml` runs when a `v*` tag is pushed, and from a
+manual dispatch that names a tag. It builds both zips and publishes them on
+the GitHub Release for that tag. The macOS build uses the same signing and
+notarizing step as the macOS workflow.
+
+Download a CI zip from the workflow run's **Artifacts** section. The macOS zip
+contains the plugin bundles, `demos/`, and this README. Tester downloads that
+do not need a GitHub account are on the Releases page linked above.
+
+JUCE sources are cached between runs. On macOS the compile uses ccache when it
+is installed. The macOS job is capped at 60 minutes and builds with three
+parallel jobs. The Windows job is capped at 90 minutes.
 
 ### Signing secrets
 

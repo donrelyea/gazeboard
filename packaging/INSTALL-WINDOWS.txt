@@ -1,0 +1,21 @@
+GazeBoard for Windows (x64)
+
+Install the VST3
+----------------
+1. Copy the GazeBoard.vst3 folder to:
+
+   C:\Program Files\Common Files\VST3\
+
+   Copy the whole folder. Do not copy only the file inside it.
+   Writing to that directory needs administrator permission.
+
+2. Rescan plug-ins in your DAW, or quit the DAW and open it again.
+
+GazeBoard is an effect. The manufacturer name in the plug-in list is Relyea.
+
+Standalone
+----------
+If this zip includes GazeBoard.exe, that is the standalone app. Run it
+directly. It does not have to be installed next to the VST3.
+
+GazeBoard is not affiliated with, endorsed by, or sponsored by any manufacturer.
