@@ -24,6 +24,11 @@ private:
     class BoardLook;
 
     void timerCallback() override;
+    void visibilityChanged() override;
+    void parentHierarchyChanged() override;
+    void scheduleScreenFit();
+    void resetScreenFit();
+    void applyScreenFit();
     void rebuildPresetList (bool syncToProgram);
     void selectEntry (int index);
     void saveUser();
@@ -79,6 +84,16 @@ private:
     float outMeter = 0.f;
     juce::Rectangle<int> boardArea;
     juce::String orderKey;
+    int windowFitAttempt = 0;
+    int windowFitPasses = 0;
+    int windowFitSessions = 0;
+    bool windowFitPending = false;
+    bool windowFitSessionDone = false;
+    bool windowFitApplying = false;
+    bool windowFitNeedsVerify = false;
+    bool windowFitCheckedWhileVisible = false;
+    bool windowFitSawHide = false;
+    bool windowFitAlive = true;
 
     friend class Pedal;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Editor)
