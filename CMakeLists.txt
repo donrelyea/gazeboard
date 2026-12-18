@@ -71,9 +71,17 @@ if(GAZEBOARD_BUILD_PLUGIN)
         AU_MAIN_TYPE kAudioUnitType_Effect
         NEEDS_WEB_BROWSER FALSE)
 
-    target_sources(GazeBoard PRIVATE
+    set(GAZEBOARD_UI_SOURCES
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+        Source/PluginEditor.cpp
+        Source/WindowPlacement.cpp)
+    if(APPLE)
+        list(APPEND GAZEBOARD_UI_SOURCES Source/WindowPlacement_mac.mm)
+    elseif(WIN32)
+        list(APPEND GAZEBOARD_UI_SOURCES Source/WindowPlacement_windows.cpp)
+    endif()
+
+    target_sources(GazeBoard PRIVATE ${GAZEBOARD_UI_SOURCES})
 
     target_compile_definitions(GazeBoard PUBLIC
         JUCE_WEB_BROWSER=0
@@ -92,10 +100,7 @@ if(GAZEBOARD_BUILD_PLUGIN)
     add_executable(GazeBoardRender Source/RenderMain.cpp)
     target_link_libraries(GazeBoardRender PRIVATE gazeboard_engine)
 
-    add_executable(GazeBoardShot
-        Source/ShotMain.cpp
-        Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+    add_executable(GazeBoardShot Source/ShotMain.cpp ${GAZEBOARD_UI_SOURCES})
     target_compile_definitions(GazeBoardShot PRIVATE
         JUCE_WEB_BROWSER=0
         JUCE_USE_CURL=0

@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include "Dsp/Presets.h"
+#include "WindowPlacement.h"
 
 #include <algorithm>
 
@@ -9,6 +10,14 @@ namespace
 {
 
 juce::Colour ink() { return juce::Colour (0xfff4e7cf); }
+
+constexpr int kEditorW = 1480;
+constexpr int kEditorH = 940;
+constexpr int kMinW = 1180;
+constexpr int kMinH = 740;
+constexpr int kMaxW = 2400;
+constexpr int kMaxH = 1500;
+constexpr double kAspect = 1480.0 / 940.0;
 
 struct Style
 {
@@ -528,9 +537,9 @@ Editor::Editor (Processor& p)
 {
     setLookAndFeel (look.get());
     setResizable (true, true);
-    setResizeLimits (1180, 740, 2400, 1500);
+    setResizeLimits (kMinW, kMinH, kMaxW, kMaxH);
     if (auto* c = getConstrainer())
-        c->setFixedAspectRatio (1480.0 / 940.0);
+        c->setFixedAspectRatio (kAspect);
 
     for (auto* button : { &prev, &next, &save, &rename, &remove, &import, &exportBtn, &wall, &split })
     {
@@ -608,13 +617,114 @@ Editor::Editor (Processor& p)
 
     lastProgram = processor.getCurrentProgram();
     rebuildPresetList (true);
-    setSize (1480, 940);
+    setSize (kEditorW, kEditorH);
     startTimerHz (30);
+    // The host window often does not exist yet. A later show, or this
+    // backstop, measures it once the saved position has been applied.
+    scheduleScreenFit();
 }
 
 Editor::~Editor()
 {
+    windowFitAlive = false;
+    windowFitSessionDone = true;
     setLookAndFeel (nullptr);
+}
+
+void Editor::scheduleScreenFit()
+{
+    if (! windowFitAlive || windowFitSessionDone || windowFitPending || windowFitApplying)
+        return;
+    const int delay = windowFitPasses == 0 ? 50 : 250;
+    windowFitPending = true;
+    juce::Component::SafePointer<Editor> safe (this);
+    juce::Timer::callAfterDelay (delay, [safe]
+    {
+        if (safe != nullptr)
+            safe->applyScreenFit();
+    });
+}
+
+void Editor::resetScreenFit()
+{
+    if (windowFitSessions >= 3)
+        return;
+    ++windowFitSessions;
+    windowFitSessionDone = false;
+    windowFitAttempt = 0;
+    windowFitPasses = 0;
+    windowFitNeedsVerify = false;
+    windowFitCheckedWhileVisible = false;
+}
+
+void Editor::visibilityChanged()
+{
+    if (! windowFitAlive)
+        return;
+    if (! isShowing())
+    {
+        windowFitSawHide = true;
+        return;
+    }
+    // A fresh show after the window was hidden, or the first show after the
+    // early checks gave up, gets one new placement pass. Drags while the
+    // window stays open do not.
+    if (windowFitSessionDone && (windowFitSawHide || ! windowFitCheckedWhileVisible))
+        resetScreenFit();
+    windowFitSawHide = false;
+    scheduleScreenFit();
+}
+
+void Editor::parentHierarchyChanged()
+{
+    if (! windowFitAlive || windowFitSessionDone || getPeer() == nullptr || ! isShowing())
+        return;
+    scheduleScreenFit();
+}
+
+void Editor::applyScreenFit()
+{
+    windowFitPending = false;
+    if (! windowFitAlive || windowFitSessionDone)
+        return;
+    if (++windowFitAttempt > 30)
+    {
+        windowFitSessionDone = true;
+        return;
+    }
+    if (juce::Desktop::getInstance().getNumDraggingMouseSources() > 0)
+    {
+        windowFitCheckedWhileVisible = true;
+        windowFitSessionDone = true;
+        return;
+    }
+
+    windowFitApplying = true;
+    const auto result = recoverEditorWindow (*this, kMinW, kMinH, kMaxW, kMaxH, kAspect);
+    windowFitApplying = false;
+
+    if (result == WindowFitResult::notReady)
+    {
+        scheduleScreenFit();
+        return;
+    }
+
+    windowFitCheckedWhileVisible = true;
+    ++windowFitPasses;
+    if (result == WindowFitResult::corrected)
+    {
+        windowFitNeedsVerify = true;
+        if (windowFitPasses >= 5)
+            windowFitSessionDone = true;
+        else
+            scheduleScreenFit();
+        return;
+    }
+
+    if ((windowFitNeedsVerify && windowFitPasses >= 2) || windowFitPasses >= 3)
+        windowFitSessionDone = true;
+    else
+        scheduleScreenFit();
 }
 
 bool Editor::wallOn() const

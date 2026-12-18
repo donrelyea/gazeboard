@@ -2,6 +2,7 @@
 #include "Dsp/Common.h"
 #include "Dsp/Engine.h"
 #include "Dsp/Presets.h"
+#include "WindowFit.h"
 
 #include <cmath>
 #include <iostream>
@@ -490,11 +491,92 @@ void testGraphicFlat()
     CHECK (err < 0.02f);
 }
 
+gb::FitRequest requestOn (gb::PxRect frame, int contentW, int contentH, gb::Chrome chrome,
+                        const gb::WorkArea* areas, int count)
+{
+    gb::FitRequest request;
+    request.frame = frame;
+    request.contentW = contentW;
+    request.contentH = contentH;
+    request.chrome = chrome;
+    request.minW = 1180;
+    request.minH = 740;
+    request.maxW = 2400;
+    request.maxH = 1500;
+    request.aspect = 1480.0 / 940.0;
+    request.areas = areas;
+    request.areaCount = count;
+    return request;
+}
+
+void testWindowFit()
+{
+    const gb::Chrome title { 0, 28, 0, 0 };
+    const gb::WorkArea laptop[] = { { { 0, 25, 1440, 800 }, true } };
+    const auto offscreen = gb::decideWindowFit (requestOn ({ 4000, 100, 1480, 968 }, 1480, 940, title, laptop, 1));
+    CHECK (offscreen.move);
+    CHECK (offscreen.resize);
+    CHECK (! offscreen.lowerMinimum);
+    CHECK (offscreen.contentW == 1215);
+    CHECK (offscreen.contentH == 772);
+    CHECK (offscreen.x == 217);
+    CHECK (offscreen.y == 25);
+
+    const gb::WorkArea pair[] = {
+        { { 0, 0, 1280, 800 }, true },
+        { { -1920, 0, 1920, 1080 }, false }
+    };
+    const auto secondary = gb::decideWindowFit (requestOn ({ -1700, 80, 800, 500 }, 800, 472, title, pair, 2));
+    CHECK (! secondary.move);
+    CHECK (! secondary.resize);
+
+    const gb::WorkArea desk[] = { { { 0, 0, 1920, 1080 }, true } };
+    const auto peek = gb::decideWindowFit (requestOn ({ 1800, 80, 1480, 968 }, 1480, 940, title, desk, 1));
+    CHECK (peek.move);
+    CHECK (! peek.resize);
+    CHECK (peek.x == 432);
+    CHECK (peek.y == 80);
+
+    const gb::WorkArea belowBar[] = { { { 0, 40, 1920, 1000 }, true } };
+    const auto above = gb::decideWindowFit (requestOn ({ 100, -20, 1480, 968 }, 1480, 940, title, belowBar, 1));
+    CHECK (above.move);
+    CHECK (! above.resize);
+    CHECK (above.x == 100);
+    CHECK (above.y == 48);
+
+    const gb::WorkArea small[] = { { { 0, 0, 1100, 700 }, true } };
+    const auto shrunk = gb::decideWindowFit (requestOn ({ 5000, 5000, 1480, 968 }, 1480, 940, title, small, 1));
+    CHECK (shrunk.move);
+    CHECK (shrunk.resize);
+    CHECK (shrunk.lowerMinimum);
+    CHECK (shrunk.minW == shrunk.contentW);
+    CHECK (shrunk.minH == shrunk.contentH);
+    CHECK (shrunk.contentW <= 1100);
+    CHECK (shrunk.contentH + title.top <= 700);
+    CHECK (shrunk.x >= 0);
+    CHECK (shrunk.y == 0);
+
+    const auto onSmall = gb::decideWindowFit (requestOn ({ 0, 0, 1480, 968 }, 1480, 940, title, small, 1));
+    CHECK (onSmall.resize);
+    CHECK (! onSmall.move);
+    CHECK (onSmall.lowerMinimum);
+
+    const gb::WorkArea wide[] = { { { 0, 0, 1600, 1000 }, true } };
+    const auto hung = gb::decideWindowFit (requestOn ({ 500, 40, 2000, 1100 }, 2000, 1072, title, wide, 1));
+    CHECK (hung.resize);
+    CHECK (hung.move);
+    CHECK (hung.x == 62);
+    CHECK (hung.y == 0);
+    CHECK (hung.contentW + title.left + title.right <= 1600);
+    CHECK (hung.contentH + title.top + title.bottom <= 1000);
+}
+
 } // namespace
 
 int main()
 {
     testSpec();
+    testWindowFit();
     testOrderStable();
     testPresets();
     testOversampler();
